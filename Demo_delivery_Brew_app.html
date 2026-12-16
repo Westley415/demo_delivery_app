@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBrew — Pre-Class Coffee Delivery</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-alt: #efeae1;
+      --primary: #3e2723;
+      --primary-hover: #281815;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e0d8;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(62, 39, 35, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Login Overlay Screen */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #3e2723 0%, #5d4037 100%);
+    }
+
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .role-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .role-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .role-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .role-option strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    .role-option span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #fafafa;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .demo-divider {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 16px 0 12px;
+      position: relative;
+    }
+
+    .demo-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-demo {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-demo:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Main App Shell */
+    #app-shell {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #f3f4f6;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      flex: 1;
+    }
+
+    /* Wallet & Quick Re-order Strip */
+    .top-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wallet-amount {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .btn-small {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #86efac;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .reorder-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Drop Zone & Time Selector */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .schedule-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: var(--bg);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--accent-soft);
+      color: #92400e;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Menu Grid */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .drink-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .drink-emoji {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .drink-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+
+    .drink-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .drink-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .price {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    /* Live Order Tracker */
+    .tracker-card {
+      border-left: 5px solid var(--accent);
+      margin-bottom: 22px;
+    }
+
+    .tracker-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pin-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .step {
+      background: var(--bg);
+      padding: 10px 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .step.done {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #86efac;
+      font-weight: 800;
+    }
+
+    /* Runner Queue */
+    .batch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .batch-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .batch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+
+    .batch-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .opt-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">☕ CampusBrew</div>
+      <p class="login-subtitle">Pre-class batch coffee drop-offs right outside your classroom wing.</p>
+
+      <div class="role-select-grid">
+        <div class="role-option selected" id="role-opt-student" onclick="selectLoginRole('student')">
+          <strong>🎓 Student</strong>
+          <span>Order pre-class coffee</span>
+        </div>
+        <div class="role-option" id="role-opt-runner" onclick="selectLoginRole('runner')">
+          <strong>🏃 Campus Runner</strong>
+          <span>Deliver batch orders</span>
+        </div>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-name">Full Name</label>
+          <input type="text" id="login-name" placeholder="e.g., Westley Fancy" required />
+        </div>
+        <div class="form-group">
+          <label for="login-id">Campus Student / Staff ID</label>
+          <input type="text" id="login-id" placeholder="e.g., W0451234" required />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" placeholder="Enter campus password" required />
+        </div>
+        <button type="submit" class="btn-primary">Sign In to CampusBrew</button>
+      </form>
+
+      <div class="demo-divider">Or instant one-click presentation demo</div>
+      <div class="demo-btns">
+        <button type="button" class="btn-demo" onclick="quickDemoLogin('student')">⚡ Student Demo</button>
+        <button type="button" class="btn-demo" onclick="quickDemoLogin('runner')">⚡ Runner Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app-shell">
+    <header>
+      <div class="brand">☕ CampusBrew</div>
+      <div class="nav-controls">
+        <div class="view-toggle">
+          <button class="view-btn active" id="tab-student" onclick="switchView('student')">Student Order</button>
+          <button class="view-btn" id="tab-runner" onclick="switchView('runner')">Runner Queue</button>
+        </div>
+        <div class="user-chip">
+          <span id="header-user-label">Alex (W0451234)</span>
+          <button class="logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- STUDENT VIEW -->
+      <div id="student-view">
+        <div class="top-strip">
+          <div class="card">
+            <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">CAMPUS WALLET BALANCE</div>
+            <div class="wallet-row" style="margin-top:6px;">
+              <div class="wallet-amount" id="wallet-balance">$25.00</div>
+              <button class="btn-small" onclick="topUpWallet()">+ $10.00 Top Up</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">ONE-TAP QUICK RE-ORDER</div>
+            <div class="reorder-box" style="margin-top:6px;">
+              <div>
+                <div style="font-weight:800;font-size:0.95rem;" id="last-order-label">Iced Vanilla Latte (Med)</div>
+                <div style="font-size:0.8rem;color:var(--muted);" id="last-order-zone">IT Wing Entrance • 8:20 AM</div>
+              </div>
+              <button class="btn-accent" onclick="quickReorder()">Order Again</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE ACTIVE ORDER TRACKER -->
+        <div id="active-tracker-container"></div>
+
+        <!-- DROP-OFF & TIME SLOT -->
+        <div class="schedule-grid">
+          <div class="card">
+            <label style="font-weight:800;font-size:0.9rem;">📍 Classroom Building Drop-Off Zone</label>
+            <select id="drop-zone">
+              <option value="IT Wing Entrance">IT Wing Entrance (Table by Stairs)</option>
+              <option value="Main Atrium">Main Atrium (Info Desk)</option>
+              <option value="Library Lobby">Library Lobby</option>
+              <option value="Trades Wing">Trades Wing Entrance</option>
+            </select>
+          </div>
+          <div class="card">
+            <label style="font-weight:800;font-size:0.9rem;">⏰ Pre-Class Drop Window</label>
+            <select id="time-slot">
+              <option value="8:20 AM (8:30 Class)">8:20 AM Drop (for 8:30 AM Class)</option>
+              <option value="9:50 AM (10:00 Class)">9:50 AM Drop (for 10:00 AM Class)</option>
+              <option value="11:20 AM (11:30 Class)">11:20 AM Drop (for 11:30 AM Class)</option>
+              <option value="1:20 PM (1:30 Class)">1:20 PM Drop (for 1:30 PM Class)</option>
+            </select>
+            <div class="countdown-pill" id="cutoff-timer">Batch closes in 14m 32s</div>
+          </div>
+        </div>
+
+        <!-- DRINK MENU -->
+        <div class="section-title">Select Your Pre-Class Drink (+ $1.25 Batch Delivery)</div>
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+
+      <!-- RUNNER VIEW -->
+      <div id="runner-view" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="section-title" style="margin-bottom:2px;">🏃 Active Runner Delivery Batches</div>
+            <div style="font-size:0.86rem;color:var(--muted);">Orders are grouped by class time slot and building zone for single-trip drop-offs.</div>
+          </div>
+          <button class="btn-small" onclick="resetDemoData()">Reset Demo Orders</button>
+        </div>
+        <div id="runner-batches"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMIZATION MODAL -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal">
+      <h3 id="modal-drink-title" style="margin-bottom:4px;">Customize Drink</h3>
+      <p id="modal-drink-price" style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;"></p>
+
+      <label style="font-weight:700;font-size:0.85rem;">Size</label>
+      <div class="pill-row" id="size-pills">
+        <button type="button" class="opt-pill" onclick="setOpt('size','Small', -0.50, this)">Small (-$0.50)</button>
+        <button type="button" class="opt-pill active" onclick="setOpt('size','Medium', 0, this)">Medium</button>
+        <button type="button" class="opt-pill" onclick="setOpt('size','Large', 0.60, this)">Large (+$0.60)</button>
+      </div>
+
+      <label style="font-weight:700;font-size:0.85rem;">Milk Option</label>
+      <div class="pill-row" id="milk-pills">
+        <button type="button" class="opt-pill active" onclick="setOpt('milk','2% Milk', 0, this)">2% Milk</button>
+        <button type="button" class="opt-pill" onclick="setOpt('milk','Oat Milk', 0.50, this)">Oat (+$0.50)</button>
+        <button type="button" class="opt-pill" onclick="setOpt('milk','Almond Milk', 0.50, this)">Almond (+$0.50)</button>
+        <button type="button" class="opt-pill" onclick="setOpt('milk','Black / None', 0, this)">Black / None</button>
+      </div>
+
+      <label style="font-weight:700;font-size:0.85rem;">Flavor / Extra</label>
+      <div class="pill-row" id="extra-pills">
+        <button type="button" class="opt-pill active" onclick="setOpt('extra','No Extra', 0, this)">None</button>
+        <button type="button" class="opt-pill" onclick="setOpt('extra','Vanilla Syrup', 0.40, this)">Vanilla (+$0.40)</button>
+        <button type="button" class="opt-pill" onclick="setOpt('extra','Extra Shot', 0.90, this)">Extra Shot (+$0.90)</button>
+      </div>
+
+      <div style="background:var(--bg);padding:12px;border-radius:10px;font-size:0.88rem;margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;"><span>Drink Subtotal:</span><strong id="summary-drink">$0.00</strong></div>
+        <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Batch Delivery Fee:</span><span>$1.25</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:1rem;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
+          <strong>Total (Campus Wallet):</strong><strong style="color:var(--green);" id="summary-total">$0.00</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn-primary" style="flex:1.4;" onclick="confirmOrder()">Place Pre-Class Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MENU = [
+      { id: 1, emoji: "☕", name: "Classic Brewed Coffee", desc: "Fresh dark or medium roast, hot & ready.", basePrice: 2.75 },
+      { id: 2, emoji: "🧊", name: "Iced Vanilla Latte", desc: "Espresso over ice with velvety milk & vanilla.", basePrice: 4.50 },
+      { id: 3, emoji: "⚡", name: "Nitro Cold Brew", desc: "Slow-steeped 16-hour smooth cold coffee.", basePrice: 4.25 },
+      { id: 4, emoji: "🍵", name: "Iced Matcha Latte", desc: "Ceremonial-grade matcha whisked with milk.", basePrice: 4.75 },
+      { id: 5, emoji: "🍂", name: "Spiced Chai Latte", desc: "Warm black tea infused with cinnamon & cardamom.", basePrice: 4.25 },
+      { id: 6, emoji: "🍓", name: "Berry Energy Refresher", desc: "Green coffee extract with strawberry & acai.", basePrice: 4.00 }
+    ];
+
+    const STATUS_STEPS = [
+      "Order Received",
+      "Brewing at Café",
+      "Out for Drop-Off",
+      "Ready at Wing"
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        orderId: "CB-1041",
+        pin: "7392",
+        studentName: "Jordan Lee",
+        studentId: "W0482910",
+        drink: "Classic Brewed Coffee",
+        size: "Large",
+        milk: "2% Milk",
+        extra: "No Extra",
+        dropZone: "IT Wing Entrance",
+        timeSlot: "8:20 AM (8:30 Class)",
+        total: 4.60,
+        statusIndex: 1
+      },
+      {
+        orderId: "CB-1042",
+        pin: "4819",
+        studentName: "Maya Patel",
+        studentId: "W0491022",
+        drink: "Iced Matcha Latte",
+        size: "Medium",
+        milk: "Oat Milk",
+        extra: "Vanilla Syrup",
+        dropZone: "IT Wing Entrance",
+        timeSlot: "8:20 AM (8:30 Class)",
+        total: 6.90,
+        statusIndex: 1
+      },
+      {
+        orderId: "CB-1043",
+        pin: "9104",
+        studentName: "Liam O'Connor",
+        studentId: "W0467712",
+        drink: "Nitro Cold Brew",
+        size: "Medium",
+        milk: "Black / None",
+        extra: "No Extra",
+        dropZone: "Library Lobby",
+        timeSlot: "9:50 AM (10:00 Class)",
+        total: 5.50,
+        statusIndex: 0
+      }
+    ];
+
+    let state = {
+      user: null,
+      wallet: 25.00,
+      orders: [],
+      lastReorder: {
+        drink: "Iced Vanilla Latte",
+        size: "Medium",
+        milk: "Oat Milk",
+        extra: "Vanilla Syrup",
+        dropZone: "IT Wing Entrance",
+        timeSlot: "8:20 AM (8:30 Class)",
+        total: 6.65
+      }
+    };
+
+    let selectedLoginRole = "student";
+    let modalSelection = null;
+
+    function loadState() {
+      const saved = localStorage.getItem("campusbrew_v2");
+      if (saved) {
+        state = JSON.parse(saved);
+      } else {
+        state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+        saveState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("campusbrew_v2", JSON.stringify(state));
+    }
+
+    // Login Logic
+    function selectLoginRole(role) {
+      selectedLoginRole = role;
+      document.getElementById("role-opt-student").classList.toggle("selected", role === "student");
+      document.getElementById("role-opt-runner").classList.toggle("selected", role === "runner");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("login-name").value.trim();
+      const id = document.getElementById("login-id").value.trim().toUpperCase();
+      if (!name || !id) return;
+
+      state.user = { name, id, role: selectedLoginRole };
+      saveState();
+      enterApp();
+    }
+
+    function quickDemoLogin(role) {
+      if (role === "student") {
+        state.user = { name: "Westley Fancy", id: "W0451234", role: "student" };
+      } else {
+        state.user = { name: "Sam Runner", id: "W0499881", role: "runner" };
+      }
+      saveState();
+      enterApp();
+    }
+
+    function logout() {
+      state.user = null;
+      saveState();
+      document.getElementById("app-shell").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function enterApp() {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("app-shell").style.display = "flex";
+      document.getElementById("header-user-label").textContent = `${state.user.name} (${state.user.id})`;
+      switchView(state.user.role);
+      renderAll();
+    }
+
+    function switchView(view) {
+      document.getElementById("student-view").style.display = view === "student" ? "block" : "none";
+      document.getElementById("runner-view").style.display = view === "runner" ? "block" : "none";
+      document.getElementById("tab-student").classList.toggle("active", view === "student");
+      document.getElementById("tab-runner").classList.toggle("active", view === "runner");
+      renderAll();
+    }
+
+    // Menu & Ordering
+    function renderMenu() {
+      const grid = document.getElementById("menu-grid");
+      grid.innerHTML = MENU.map(item => `
+        <div class="drink-card">
+          <div>
+            <div class="drink-emoji">${item.emoji}</div>
+            <div class="drink-name">${item.name}</div>
+            <div class="drink-desc">${item.desc}</div>
+          </div>
+          <div class="drink-footer">
+            <span class="price">$${item.basePrice.toFixed(2)}</span>
+            <button class="btn-accent" onclick="openCustomize(${item.id})">Customize</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCustomize(id) {
+      const item = MENU.find(m => m.id === id);
+      modalSelection = {
+        item,
+        size: "Medium", sizeMod: 0,
+        milk: "2% Milk", milkMod: 0,
+        extra: "No Extra", extraMod: 0
+      };
+      document.getElementById("modal-drink-title").textContent = `${item.emoji} ${item.name}`;
+      document.getElementById("modal-drink-price").textContent = `Base price: $${item.basePrice.toFixed(2)}`;
+
+      // Reset pills
+      document.querySelectorAll("#size-pills .opt-pill").forEach((b, i) => b.classList.toggle("active", i === 1));
+      document.querySelectorAll("#milk-pills .opt-pill").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#extra-pills .opt-pill").forEach((b, i) => b.classList.toggle("active", i === 0));
+
+      updateModalSummary();
+      document.getElementById("custom-modal").style.display = "flex";
+    }
+
+    function setOpt(type, label, mod, btn) {
+      modalSelection[type] = label;
+      modalSelection[type + "Mod"] = mod;
+      btn.parentElement.querySelectorAll(".opt-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateModalSummary();
+    }
+
+    function updateModalSummary() {
+      const drinkSub = modalSelection.item.basePrice + modalSelection.sizeMod + modalSelection.milkMod + modalSelection.extraMod;
+      const total = drinkSub + 1.25;
+      document.getElementById("summary-drink").textContent = `$${drinkSub.toFixed(2)}`;
+      document.getElementById("summary-total").textContent = `$${total.toFixed(2)}`;
+    }
+
+    function closeModal() {
+      document.getElementById("custom-modal").style.display = "none";
+    }
+
+    function confirmOrder() {
+      const drinkSub = modalSelection.item.basePrice + modalSelection.sizeMod + modalSelection.milkMod + modalSelection.extraMod;
+      const total = Number((drinkSub + 1.25).toFixed(2));
+
+      if (state.wallet < total) {
+        alert("Insufficient Campus Wallet balance. Click '+ $10.00 Top Up' to add funds.");
+        return;
+      }
+
+      const dropZone = document.getElementById("drop-zone").value;
+      const timeSlot = document.getElementById("time-slot").value;
+      const newOrder = {
+        orderId: "CB-" + Math.floor(1050 + Math.random() * 8900),
+        pin: String(Math.floor(1000 + Math.random() * 9000)),
+        studentName: state.user.name,
+        studentId: state.user.id,
+        drink: modalSelection.item.name,
+        size: modalSelection.size,
+        milk: modalSelection.milk,
+        extra: modalSelection.extra,
+        dropZone,
+        timeSlot,
+        total,
+        statusIndex: 0
+      };
+
+      state.wallet = Number((state.wallet - total).toFixed(2));
+      state.orders.unshift(newOrder);
+      state.lastReorder = {
+        drink: newOrder.drink,
+        size: newOrder.size,
+        milk: newOrder.milk,
+        extra: newOrder.extra,
+        dropZone,
+        timeSlot,
+        total
+      };
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function quickReorder() {
+      const r = state.lastReorder;
+      if (state.wallet < r.total) {
+        alert("Insufficient Campus Wallet balance. Click '+ $10.00 Top Up' first.");
+        return;
+      }
+      const newOrder = {
+        orderId: "CB-" + Math.floor(1050 + Math.random() * 8900),
+        pin: String(Math.floor(1000 + Math.random() * 9000)),
+        studentName: state.user.name,
+        studentId: state.user.id,
+        drink: r.drink,
+        size: r.size,
+        milk: r.milk,
+        extra: r.extra,
+        dropZone: r.dropZone,
+        timeSlot: r.timeSlot,
+        total: r.total,
+        statusIndex: 0
+      };
+      state.wallet = Number((state.wallet - r.total).toFixed(2));
+      state.orders.unshift(newOrder);
+      saveState();
+      renderAll();
+    }
+
+    function topUpWallet() {
+      state.wallet = Number((state.wallet + 10).toFixed(2));
+      saveState();
+      renderAll();
+    }
+
+    // Tracker & Runner Views
+    function renderTracker() {
+      const container = document.getElementById("active-tracker-container");
+      const myOrders = state.orders.filter(o => o.studentId === state.user.id);
+      if (myOrders.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+      const latest = myOrders[0];
+      container.innerHTML = `
+        <div class="card tracker-card">
+          <div class="tracker-header">
+            <div>
+              <div style="font-size:0.78rem;font-weight:800;color:var(--accent);text-transform:uppercase;">Live Active Order • ${latest.orderId}</div>
+              <div style="font-size:1.05rem;font-weight:800;margin-top:2px;">${latest.size} ${latest.drink} (${latest.milk})</div>
+              <div style="font-size:0.84rem;color:var(--muted);">📍 ${latest.dropZone} • ⏰ ${latest.timeSlot}</div>
+            </div>
+            <div class="pin-badge">PIN: ${latest.pin}</div>
+          </div>
+          <div class="steps">
+            ${STATUS_STEPS.map((step, idx) => `
+              <div class="step ${idx <= latest.statusIndex ? 'done' : ''}">
+                ${idx <= latest.statusIndex ? '✓ ' : ''}${step}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRunnerBatches() {
+      const container = document.getElementById("runner-batches");
+      const groups = {};
+
+      state.orders.forEach(order => {
+        const key = `${order.timeSlot}|||${order.dropZone}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(order);
+      });
+
+      const keys = Object.keys(groups);
+      if (keys.length === 0) {
+        container.innerHTML = `<div class="card">No active orders in queue.</div>`;
+        return;
+      }
+
+      container.innerHTML = keys.map(key => {
+        const [timeSlot, dropZone] = key.split("|||");
+        const batchOrders = groups[key];
+        const minStatus = Math.min(...batchOrders.map(o => o.statusIndex));
+        const isComplete = minStatus >= STATUS_STEPS.length - 1;
+        const nextLabel = isComplete
+          ? "✓ Batch Delivered"
+          : `Advance Batch → ${STATUS_STEPS[minStatus + 1]}`;
+
+        return `
+          <div class="batch-card">
+            <div class="batch-top">
+              <div>
+                <div style="font-size:1.05rem;font-weight:800;color:var(--primary);">📍 ${dropZone}</div>
+                <div style="font-size:0.85rem;color:var(--muted);">⏰ ${timeSlot} • <strong>${batchOrders.length} Drink(s)</strong></div>
+              </div>
+              <button class="${isComplete ? 'btn-small' : 'btn-accent'}" ${isComplete ? 'disabled' : ''} onclick="advanceBatch('${key}')">
+                ${nextLabel}
+              </button>
+            </div>
+            ${batchOrders.map(o => `
+              <div class="batch-item">
+                <div>
+                  <strong>${o.size} ${o.drink}</strong> (${o.milk}${o.extra !== 'No Extra' ? ', ' + o.extra : ''})
+                  <div style="font-size:0.8rem;color:var(--muted);">Student: ${o.studentName} • Status: <strong>${STATUS_STEPS[o.statusIndex]}</strong></div>
+                </div>
+                <div class="pin-badge" style="font-size:0.82rem;">PIN ${o.pin}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function advanceBatch(key) {
+      const [timeSlot, dropZone] = key.split("|||");
+      state.orders.forEach(o => {
+        if (o.timeSlot === timeSlot && o.dropZone === dropZone && o.statusIndex < STATUS_STEPS.length - 1) {
+          o.statusIndex += 1;
+        }
+      });
+      saveState();
+      renderAll();
+    }
+
+    function resetDemoData() {
+      state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+      state.wallet = 25.00;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById("wallet-balance").textContent = `$${state.wallet.toFixed(2)}`;
+      document.getElementById("last-order-label").textContent = `${state.lastReorder.drink} (${state.lastReorder.size})`;
+      document.getElementById("last-order-zone").textContent = `${state.lastReorder.dropZone} • ${state.lastReorder.timeSlot}`;
+      renderMenu();
+      renderTracker();
+      renderRunnerBatches();
+    }
+
+    // Live countdown ticker
+    let secondsLeft = 14 * 60 + 32;
+    setInterval(() => {
+      if (secondsLeft > 0) secondsLeft--;
+      const m = Math.floor(secondsLeft / 60);
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      const el = document.getElementById("cutoff-timer");
+      if (el) el.textContent = `Batch closes in ${m}m ${s}s`;
+    }, 1000);
+
+    // Boot
+    loadState();
+    if (state.user) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
